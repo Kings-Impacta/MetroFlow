@@ -4,13 +4,15 @@ O **MetroFlow** ajuda passageiros a planejar viagens na rede ferroviária metrop
 
 O problema atendido é reunir, em uma sequência compreensível, informações que o passageiro precisaria consultar em diferentes mapas e quadros de operação. O público principal são usuários do Metrô, CPTM e concessionárias.
 
-**Versão descrita:** entrega integrada à main pelo PR #52, com validação administrativa em 18/11/2026. Os limites dessa versão estão na seção [Limitações conhecidas](#7-limitações-conhecidas).
+**Versão descrita:** site publicado no Render Free, com persistência dos status no Xano integrada pelo PR #56. A conferência de 30/11/2026 validou login, busca, concorrência com duas contas e consulta periódica dos indicadores. Os limites dessa versão estão na seção [Limitações conhecidas](#7-limitações-conhecidas).
 
 ## 1. Acesso ao aplicativo
 
-Não há link de deploy público homologado informado nesta entrega. A demonstração validada usa o aplicativo executado localmente, com internet para acessar os serviços do projeto.
+Acesse a versão publicada em **[https://metroflow-demo.onrender.com](https://metroflow-demo.onrender.com)**. Crie e confirme sua conta ou entre com uma conta existente para planejar viagens. O acesso administrativo exige uma concessão prévia do responsável pelo projeto.
 
-Se o grupo já iniciou o servidor, abra [http://localhost:3000](http://localhost:3000), ou a porta indicada no terminal. Esse endereço funciona no computador que está executando o MetroFlow; não é um link público de acesso remoto. Mantenha o terminal do servidor aberto.
+O serviço usa o **Render Free** e pode ser suspenso por inatividade. O primeiro acesso após a suspensão pode demorar enquanto o aplicativo inicia; aguarde o carregamento. Não é necessário executar um servidor no seu computador para usar o endereço público.
+
+Para desenvolvimento ou demonstração local, abra [http://localhost:3000](http://localhost:3000), ou a porta indicada no terminal, após iniciar o servidor. Esse endereço local funciona no computador que executa o MetroFlow; mantenha o terminal aberto.
 
 ### Preparar a execução no Windows
 
@@ -105,14 +107,18 @@ Isso **não significa que toda segunda busca terá uma rota diferente**. Se não
 
 ### 4.5 Consultar o status detalhado
 
-1. Abra [Condições operacionais das linhas](http://localhost:3000/status), no mesmo servidor do aplicativo. Se estiver usando outra porta, acrescente `/status` ao endereço em uso.
-2. Clique em **Atualizar condições**, caso a consulta ainda não tenha sido iniciada.
+1. Com a sessão autenticada, abra [Condições operacionais das linhas](https://metroflow-demo.onrender.com/status/) no site publicado. Na execução local, acrescente `/status` ao endereço do seu servidor.
+2. Aguarde a consulta automática ao abrir a tela. Use **Atualizar condições** se desejar solicitar uma nova leitura.
 3. Confira situação, fonte e horário de coleta de cada linha.
 4. Para voltar, use **Voltar ao planejador**.
 
 **Resultado esperado:** informação operacional das linhas efetivamente retornadas pelas fontes. As cores são acompanhadas de texto: verde para normalidade, amarelo para restrição, vermelho para interrupção e cinza para estados como encerramento, desconhecido ou indisponível.
 
-A tela consulta novamente a cada minuto, respeitando o cache e o intervalo de cada fonte; isso não significa uma nova coleta externa a cada minuto. Em falhas, o último retorno permitido é mantido com sua data. Os indicadores compactos do trajeto não mostram o sufixo de idade; confira a validade e as datas no detalhe.
+No site publicado, o aplicativo lê um resumo dos status guardados no **Xano**, separado dos dados de malha e viagens. O Render não consulta diretamente os três sites das operadoras nesse modo. A tela consulta novamente a cada minuto, respeitando o cache; isso não significa uma nova coleta nas fontes a cada minuto.
+
+A conferência das páginas públicas de **Metrô, CPTM e Motiva** é feita por uma automação local, programada para **9h, 14h e 19h, no horário de Brasília**, enquanto o computador e o Codex estiverem funcionando. Somente informações efetivamente encontradas substituem os status nos registros existentes do Xano. Linhas ausentes, erros e respostas ambíguas não apagam o último retorno nem renovam suas datas. Não há criação de um registro de histórico a cada consulta.
+
+Se o computador estiver desligado ou uma fonte falhar, o site continua lendo o último retorno guardado. Em falhas de leitura, o aplicativo preserva também os dados disponíveis em cache. Reiniciar o Render não apaga os valores persistidos no Xano. A coleta não é contínua nem em tempo real: confira os horários de coleta e verificação no detalhe. A tela pode indicar **Desatualizado** após a janela de validade, mesmo antes da próxima coleta programada. Os indicadores compactos do trajeto não mostram o sufixo de idade.
 
 O status é **informativo**: não bloqueia a busca nem altera automaticamente o cálculo ou o registro de viagens.
 
@@ -180,13 +186,13 @@ Não há credenciais de demonstração publicadas no repositório. O grupo deve 
 
 - **Tempos:** são estimativas; podem variar por operação, circulação interna, espera e outras condições externas. A margem é única sobre o total.
 - **Ocupação:** é uma demonstração baseada nas buscas registradas, não uma medição oficial de lotação dos trens. O critério atual de 1 usuário/1% é demonstrativo.
-- **Status:** a cobertura observada é de 12 linhas (1/2/3/4/5/8/9/10/11/12/15/17). Linhas 6/7/13 e serviços especiais sem resposta própria permanecem indisponíveis. A API Direto dos Trens aguarda token e validação autorizada. As condições para ativação pública das fontes continuam pendentes.
-- **Atualidade:** preservar o último retorno não comprova que a condição na origem ainda seja atual. O fuso de `dataGeracao` da CPTM não foi confirmado; a coleta local é a referência de validade disponível.
+- **Status:** a cobertura confirmada em 30/11/2026 é de **dez linhas: 1, 2, 3, 4, 5, 8, 9, 10, 15 e 17**. Metrô fornece o quadro das linhas 1/2/3/4/5/15/17; Motiva, 8/9; CPTM, 10. As linhas **6/7/11/12/13** e serviços especiais sem retorno próprio permanecem indisponíveis na configuração atual. A exibição pública dessas três fontes foi habilitada por autorização do responsável em 26/11/2026. A API Direto dos Trens continua desativada, aguardando token e validação.
+- **Atualidade:** os dados persistidos são a última situação conferida nas páginas públicas, não acompanhamento em tempo real. A coleta depende do computador e do Codex funcionando nos horários programados; não há garantia de atualização durante desligamentos. Preservar o último retorno não comprova que a condição na origem ainda seja atual. Datas de coleta/verificação representam a observação realizada; a data de atualização da fonte só é informada quando interpretável.
 - **Localização:** depende de permissão e disponibilidade do navegador. A precisão em diferentes dispositivos/celulares não foi certificada; as coordenadas representam estações, não suas entradas nem uma rota acessível a pé.
 - **Orientações de desembarque:** alguns lados de porta do piloto foram sorteados para demonstração e estão marcados como fictícios na fonte dos dados. Não devem ser usados como orientação confiável; confira a sinalização e os avisos da estação. A cobertura é parcial e depende de confirmação em campo.
 - **Malha e serviços especiais:** refletem o modelo cadastrado. A Linha 6 representa a operação parcial modelada; não é garantia de operação atual ou de todas as conexões futuras. Os retornos diretos pendentes do Expresso L10 podem deixar de aparecer como opção mais rápida.
 - **Administração:** abertura, consultas e atualização manual foram validadas com sessão real. Ativação/inativação, revogação e disputas administrativas não foram integralmente validadas em produção nesta rodada; não são demonstradas por alteração real da malha.
-- **Disponibilidade:** autenticação, planejamento, e-mail e status dependem da internet e de serviços externos. A recuperação limitada do painel não elimina lentidão prolongada do fornecedor.
+- **Disponibilidade:** autenticação, planejamento, e-mail e leitura dos status dependem da internet e de serviços externos. O Render Free pode suspender o aplicativo por inatividade e tornar o primeiro acesso mais lento. A recuperação limitada do painel não elimina lentidão prolongada do fornecedor. Status e coleta permanecem independentes da busca e do registro de viagens.
 - **Melhorias futuras:** histórico pessoal dos dez trajetos recentes e múltiplas opções para escolha ainda não estão entregues. A alternativa automática da concorrência não substitui essas funcionalidades. A área administrativa já está implementada, com os limites acima.
 
 Os seis itens adiados de malha/status estão registrados em [melhorias futuras e limitações](docs/melhorias-futuras-malha-status.md). O teste anterior de configuração ausente foi **HTTP local isolado**, não HTTP no runtime nativo do Xano; isso não comprova gravações administrativas simultâneas.
